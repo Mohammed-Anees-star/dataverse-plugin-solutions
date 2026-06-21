@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ============================================================================
+  SOLUTION 4: Audit Log Plugin — Registration Reference
+  ============================================================================
+  The AuditLogPlugin is GENERIC — register one step per entity you want to audit.
+  Configure WHICH fields to audit via the UnsecureConfiguration parameter.
+
+  FORMAT: entity=<entityname>;fields=<field1,field2,...>;maxbatch=<n>
+
+  PRE-IMAGE is REQUIRED for every step — it provides the "before" values.
+  Register the same fields in the Pre-Image as in the "fields" config.
+  ============================================================================
+-->
+
+<PluginRegistration>
+
+  <Assembly name="Halyse.Dataverse.Plugins"
+            version="2.0.0.0"
+            isolationMode="Sandbox">
+
+    <!-- ================================================================
+    ACCOUNT — Audit financial and key fields
+    ================================================================ -->
+    <Step name="AuditLogPlugin: account Update Post-Operation"
+          pluginType="Halyse.Dataverse.Plugins.AuditLogPlugin"
+          messageName="Update"
+          primaryEntityName="account"
+          stage="40"
+          mode="0"
+          rank="10"
+          filteringAttributes="name,revenue,creditlimit,statuscode,ownerid,address1_country,customertypecode"
+          unsecureConfiguration="entity=account;fields=name,revenue,creditlimit,statuscode,ownerid,address1_country,customertypecode;maxbatch=50"
+          description="Audits key Account field changes to new_auditlog entity.">
+      <EntityImages>
+        <EntityImage alias="PreImage"
+                     imageType="PreImage"
+                     attributes="name,revenue,creditlimit,statuscode,ownerid,address1_country,customertypecode"/>
+      </EntityImages>
+    </Step>
+
+    <!-- ================================================================
+    OPPORTUNITY — Audit sales-critical fields
+    ================================================================ -->
+    <Step name="AuditLogPlugin: opportunity Update Post-Operation"
+          pluginType="Halyse.Dataverse.Plugins.AuditLogPlugin"
+          messageName="Update"
+          primaryEntityName="opportunity"
+          stage="40"
+          mode="0"
+          rank="10"
+          filteringAttributes="estimatedvalue,closeprobability,estimatedclosedate,ownerid,stepname,statuscode"
+          unsecureConfiguration="entity=opportunity;fields=estimatedvalue,closeprobability,estimatedclosedate,ownerid,stepname,statuscode"
+          description="Audits key Opportunity field changes.">
+      <EntityImages>
+        <EntityImage alias="PreImage"
+                     imageType="PreImage"
+                     attributes="estimatedvalue,closeprobability,estimatedclosedate,ownerid,stepname,statuscode"/>
+      </EntityImages>
+    </Step>
+
+    <!-- ================================================================
+    CASE — Audit case priority, owner, and status changes
+    ================================================================ -->
+    <Step name="AuditLogPlugin: incident Update Post-Operation"
+          pluginType="Halyse.Dataverse.Plugins.AuditLogPlugin"
+          messageName="Update"
+          primaryEntityName="incident"
+          stage="40"
+          mode="0"
+          rank="10"
+          filteringAttributes="prioritycode,ownerid,statuscode,new_escalationtier,new_sladeadline"
+          unsecureConfiguration="entity=incident;fields=prioritycode,ownerid,statuscode,new_escalationtier,new_sladeadline"
+          description="Audits key Case field changes.">
+      <EntityImages>
+        <EntityImage alias="PreImage"
+                     imageType="PreImage"
+                     attributes="prioritycode,ownerid,statuscode,new_escalationtier,new_sladeadline"/>
+      </EntityImages>
+    </Step>
+
+  </Assembly>
+
+</PluginRegistration>

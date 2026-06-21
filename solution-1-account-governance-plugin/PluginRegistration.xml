@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ============================================================================
+  SOLUTION 1: Plugin Registration Reference
+  ============================================================================
+  Import this configuration into Plugin Registration Tool (PRT) or
+  include in your solution's customizations.xml.
+
+  STEPS TO REGISTER IN PRT:
+  1. Connect to your Dataverse environment
+  2. Register Assembly → select Halyse.Dataverse.Plugins.dll
+     - Isolation Mode: Sandbox
+     - Location: Database
+  3. Register New Step for each block below
+  ============================================================================
+-->
+
+<PluginRegistration>
+
+  <Assembly name="Halyse.Dataverse.Plugins"
+            version="2.0.0.0"
+            isolationMode="Sandbox"
+            sourceType="Database"
+            description="Halyse Enterprise Dataverse Plugin Library">
+
+    <!-- ================================================================
+    STEP 1: Account Create — Pre-Operation
+    Enforces governance on new account creation.
+    ================================================================ -->
+    <Step name="AccountGovernancePlugin: account Create Pre-Operation"
+          pluginType="Halyse.Dataverse.Plugins.AccountGovernancePlugin"
+          messageName="Create"
+          primaryEntityName="account"
+          stage="20"
+          mode="0"
+          rank="1"
+          description="Enforces segment classification, name uniqueness, credit limit, and territory assignment on Account Create."
+          unsecureConfiguration=""
+          secureConfiguration="">
+      <!-- No Pre-Image on Create (record doesn't exist yet) -->
+    </Step>
+
+    <!-- ================================================================
+    STEP 2: Account Update — Pre-Operation
+    Enforces governance on account updates.
+    Filtering attributes ensure this only fires when relevant fields change.
+    ================================================================ -->
+    <Step name="AccountGovernancePlugin: account Update Pre-Operation"
+          pluginType="Halyse.Dataverse.Plugins.AccountGovernancePlugin"
+          messageName="Update"
+          primaryEntityName="account"
+          stage="20"
+          mode="0"
+          rank="1"
+          filteringAttributes="name,revenue,creditlimit,address1_country,numberofemployees,customertypecode,primarycontactid"
+          description="Enforces governance rules on Account Update.">
+
+      <!-- PRE-IMAGE: snapshot of record BEFORE the update
+           Required for: revenue decrease check, segment comparison,
+           employee count fallback, credit limit prior value -->
+      <EntityImages>
+        <EntityImage alias="PreImage"
+                     imageType="PreImage"
+                     attributes="name,revenue,creditlimit,customertypecode,address1_country,numberofemployees,primarycontactid,new_requirescreditapproval,new_segment"/>
+      </EntityImages>
+    </Step>
+
+  </Assembly>
+
+</PluginRegistration>

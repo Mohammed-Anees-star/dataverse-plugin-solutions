@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <AssemblyName>Halyse.Dataverse.Plugins</AssemblyName>
+    <RootNamespace>Halyse.Dataverse.Plugins</RootNamespace>
+    <Version>2.0.0.0</Version>
+    <Authors>Mohammed Anees</Authors>
+    <Company>Halyse Technologies</Company>
+    <Description>Enterprise-grade Dataverse Plugin Library — 5 production-ready plugin solutions</Description>
+    <Copyright>Copyright © 2026 Halyse Technologies</Copyright>
+    <!-- Sign the assembly (required for Sandbox isolation in Dataverse online) -->
+    <!-- Uncomment and generate key: sn -k Halyse.Plugins.snk -->
+    <!-- <SignAssembly>true</SignAssembly> -->
+    <!-- <AssemblyOriginatorKeyFile>Halyse.Plugins.snk</AssemblyOriginatorKeyFile> -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Core Dataverse SDK assemblies -->
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.52" />
+  </ItemGroup>
+
+  <!-- Include all source files from subdirectories -->
+  <ItemGroup>
+    <Compile Include="shared\*.cs" />
+    <Compile Include="solution-1-account-governance-plugin\*.cs" />
+    <Compile Include="solution-2-opportunity-revenue-plugin\*.cs" />
+    <Compile Include="solution-3-case-sla-plugin\*.cs" />
+    <Compile Include="solution-4-audit-log-plugin\*.cs" />
+    <Compile Include="solution-5-external-integration-plugin\*.cs" />
+  </ItemGroup>
+
+</Project>

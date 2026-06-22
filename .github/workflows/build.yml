@@ -1,0 +1,37 @@
+name: Build & Test Plugin Solution
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest  # Required for .NET 4.6.2
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'  # .NET 8 SDK can build net462 targets
+
+    - name: Restore NuGet packages
+      run: dotnet restore Halyse.Dataverse.Plugins.csproj
+
+    - name: Build (Release)
+      run: dotnet build Halyse.Dataverse.Plugins.csproj --configuration Release --no-restore
+
+    - name: Restore Test packages
+      run: dotnet restore tests/Halyse.Dataverse.Plugins.Tests.csproj
+
+    - name: Run Unit Tests
+      run: dotnet test tests/Halyse.Dataverse.Plugins.Tests.csproj --configuration Release --no-build --verbosity normal
+
+    - name: Upload Plugin DLL artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Halyse.Dataverse.Plugins
+        path: bin/Release/net462/Halyse.Dataverse.Plugins.dll

@@ -1,65 +1,82 @@
-# 🔌 Enterprise Microsoft Dataverse — C# Plugin Solutions
+<div align="center">
+<h1>Enterprise Dataverse Plugin Solutions</h1>
+<strong>Five mission-critical C# plugin architectures hardened for CIO-grade governance across Microsoft Dataverse.</strong>
+<p>
+<a href="https://github.com/Mohammed-Anees-star/dataverse-plugin-solutions"><img src="https://img.shields.io/github/license/Mohammed-Anees-star/dataverse-plugin-solutions?color=blue" alt="License"></a>
+<a href="https://github.com/Mohammed-Anees-star/dataverse-plugin-solutions"><img src="https://img.shields.io/github/last-commit/Mohammed-Anees-star/dataverse-plugin-solutions?logo=github" alt="Last Commit"></a>
+<a href="https://github.com/Mohammed-Anees-star/dataverse-plugin-solutions"><img src="https://img.shields.io/github/repo-size/Mohammed-Anees-star/dataverse-plugin-solutions?color=informational" alt="Repo Size"></a>
+<a href="https://github.com/Mohammed-Anees-star/dataverse-plugin-solutions"><img src="https://img.shields.io/github/languages/top/Mohammed-Anees-star/dataverse-plugin-solutions?color=yellow" alt="Primary Language"></a>
+<a href="https://github.com/Mohammed-Anees-star/dataverse-plugin-solutions"><img src="https://img.shields.io/github/stars/Mohammed-Anees-star/dataverse-plugin-solutions?style=social" alt="Stars"></a>
+</p>
+</div>
 
-> **Architect Level:** Senior / Principal | **Platform:** Microsoft Dataverse, Dynamics 365  
-> **Author:** Mohammed Anees | **Company:** Halyse Technologies  
-> **Companion Repo:** [dataverse-enterprise-solutions](https://github.com/Mohammed-Anees-star/dataverse-enterprise-solutions) (JavaScript)
+## 🎯 Overview
+Halyse Technologies packages five server-side Microsoft Dataverse plugins engineered for enterprise architects who demand airtight governance, predictable telemetry, and zero bypass of business rules. Each assembly executes inside the Dataverse pipeline, enforcing compliance for transactions originating from forms, integrations, Power Automate, or custom APIs. Architected around `PluginBase`, `PluginContext`, and `SecureConfigHelper`, these plugins align with .NET Framework 4.6.2, FakeXrmEasy.9 test automation, and structured logging ready for Application Insights.
 
----
+## 📦 Solutions Table
+| # | Name | Description | Key Tech | Path |
+|---|------|-------------|----------|------|
+| 1 | Account Governance Plugin | Enforces segmentation, credit policy, uniqueness, and territory logic server-side | `PluginBase`, `PluginContext`, `EntityExtensions`, Pre-Op stage | `solution-1-account-governance-plugin/AccountGovernancePlugin.cs` |
+| 2 | Opportunity Revenue Plugin | Calculates weighted revenue, forecasts, and pipeline hygiene on the server | `ExecuteMultipleRequest`, OptionSet orchestration, Win message handling | `solution-2-opportunity-revenue-plugin/OpportunityRevenuePlugin.cs` |
+| 3 | Case SLA Engine | Guarantees SLA deadlines, escalation tiers, and resolution compliance | Priority matrix resolution, SetState handling, Pre/Post images | `solution-3-case-sla-plugin/CaseSlaPlugin.cs` |
+| 4 | Audit Log Plugin | Generic field-level auditing into custom entity with batching | Secure config parsing, ExecuteMultiple batching, depth override | `solution-4-audit-log-plugin/AuditLogPlugin.cs` |
+| 5 | External Integration Plugin | Pushes Dataverse events to ERP via resilient HTTP orchestration | HttpClient resiliency, payload builder, secure config secrets | `solution-5-external-integration-plugin/ExternalIntegrationPlugin.cs` |
 
-## Overview
+## 🏗️ Architecture
+```mermaid
+flowchart LR
+    subgraph SharedLayer[Shared Infrastructure]
+        PluginBase[[PluginBase.cs]]
+        PluginContext[[PluginContext.cs]]
+        EntityExtensions[[EntityExtensions.cs]]
+        SecureConfig[[SecureConfigHelper.cs]]
+        Constants[[Constants.cs]]
+    end
 
-This repository contains **five production-ready, enterprise-grade C# Plugin solutions** for Microsoft Dataverse. These are the **server-side counterpart** to the JavaScript form scripts — enforcing business logic at the **platform level**, regardless of whether changes come from the UI, API, Flow, or another plugin.
+    subgraph Plugins[Plugin Assemblies]
+        AccountPlugin[Account Governance]
+        OpportunityPlugin[Opportunity Revenue]
+        CasePlugin[Case SLA Engine]
+        AuditPlugin[Audit Log]
+        IntegrationPlugin[External Integration]
+    end
 
-> **Key difference from JavaScript:**  
-> JavaScript runs in the browser — users or API callers can bypass it.  
-> Plugins run inside the Dataverse server pipeline — **nothing bypasses them.**
+    subgraph Platform[Dataverse Pipeline]
+        PreValidation[Stage 10 Pre-Validation]
+        PreOperation[Stage 20 Pre-Operation]
+        Database[(Dataverse Data Store)]
+        PostOperation[Stage 40 Post-Operation]
+    end
 
----
+    SharedLayer --> Plugins
+    PreValidation --> PreOperation --> Database --> PostOperation
 
-## 🧠 Core Concepts Covered
+    AccountPlugin --> PreOperation
+    OpportunityPlugin --> PreOperation
+    CasePlugin --> PreOperation
+    AuditPlugin --> PostOperation
+    IntegrationPlugin --> PostOperation
 
-| Concept | Where Used |
-|---------|-----------|
-| `IPlugin` interface + `Execute` method | All solutions |
-| Pre-Validation / Pre-Operation / Post-Operation stages | All solutions |
-| `IPluginExecutionContext` — Target, PreImage, PostImage | All solutions |
-| `IOrganizationService` — CRUD + Execute | All solutions |
-| `ITracingService` — structured logging | All solutions |
-| Early-bound vs late-bound entities | All solutions |
-| `InvalidPluginExecutionException` — blocking with user message | Sol 1, 2, 3 |
-| Pre-Image & Post-Image registration | Sol 4 |
-| Depth check — preventing infinite loops | All solutions |
-| `OrganizationRequest` / `ExecuteMultipleRequest` | Sol 2, 5 |
-| `HttpClient` in plugins — external REST calls | Sol 5 |
-| Unit testing with FakeXrmEasy | Tests |
-| Plugin Registration Tool (PRT) step configs | All solutions |
-
----
-
-## 📦 Solutions Index
-
-| # | Solution | Entity | Message | Stage | Business Purpose |
-|---|----------|--------|---------|-------|-----------------|
-| 1 | [Account Governance](#solution-1) | account | Create, Update | Pre-Operation | Enforce segment, territory, credit rules server-side |
-| 2 | [Opportunity Revenue](#solution-2) | opportunity | Create, Update | Pre-Operation | Auto-calculate weighted revenue, validate pipeline |
-| 3 | [Case SLA Engine](#solution-3) | incident | Create, Update, SetState | Pre/Post-Operation | Set SLA deadlines, trigger escalations |
-| 4 | [Field-Level Audit Log](#solution-4) | Multiple | Update | Post-Operation | Capture every field change to audit entity |
-| 5 | [External Integration](#solution-5) | Multiple | Create, Update | Post-Operation | Push to ERP/external system via HTTP |
-
----
-
-## 🗂️ Repository Structure
-
+    IntegrationPlugin --> AzureFunctions[(Azure Functions / ERP Webhooks)]
+    AuditPlugin --> AuditEntity[(new_auditlog)]
+    CasePlugin --> SLAQueue[(SLA Queues & Notifications)]
 ```
-dataverse-plugin-solutions/
+
+## 🚀 Tech Stack
+![C#](https://img.shields.io/badge/C%23-239120?logo=c-sharp&logoColor=white) ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-512BD4?logo=dotnet&logoColor=white) ![Dataverse](https://img.shields.io/badge/Microsoft%20Dataverse-0078D4?logo=microsoft&logoColor=white) ![Dynamics 365](https://img.shields.io/badge/Dynamics%20365-002050?logo=microsoft-dynamics-365&logoColor=white) ![FakeXrmEasy](https://img.shields.io/badge/FakeXrmEasy-007ACC?logo=visualstudio&logoColor=white) ![Azure Functions](https://img.shields.io/badge/Azure%20Functions-0062AD?logo=azure-functions&logoColor=white) ![Application Insights](https://img.shields.io/badge/Application%20Insights-7200CA?logo=azuredevops&logoColor=white)
+
+## 🗂️ Project Structure
+```text
+.
 ├── README.md
-├── Halyse.Dataverse.Plugins.sln          ← Visual Studio Solution
+├── Halyse.Dataverse.Plugins.sln
+├── Halyse.Dataverse.Plugins.csproj
 ├── shared/
-│   ├── PluginBase.cs                      ← Abstract base class (all plugins inherit this)
-│   ├── PluginContext.cs                   ← Strongly-typed context wrapper
-│   ├── EntityExtensions.cs                ← Extension methods for Entity operations
-│   ├── Constants.cs                       ← Shared entity/field/option set constants
-│   └── SecureConfigHelper.cs              ← Secure + unsecure config reader
+│   ├── PluginBase.cs
+│   ├── PluginContext.cs
+│   ├── EntityExtensions.cs
+│   ├── Constants.cs
+│   └── SecureConfigHelper.cs
 ├── solution-1-account-governance-plugin/
 │   ├── AccountGovernancePlugin.cs
 │   └── PluginRegistration.xml
@@ -83,87 +100,144 @@ dataverse-plugin-solutions/
 │   ├── OpportunityRevenuePluginTests.cs
 │   └── AuditLogPluginTests.cs
 └── docs/
-    ├── plugin-pipeline-explained.md
     ├── deployment-guide.md
-    └── debugging-guide.md
+    ├── debugging-guide.md
+    └── plugin-pipeline-explained.md
 ```
 
----
-
-## 🚀 Quick Start
-
+## 🛠️ Getting Started
 ### Prerequisites
-- Visual Studio 2022 (or VS Code + .NET 8 SDK)
-- Microsoft.CrmSdk.CoreAssemblies NuGet package
-- Plugin Registration Tool (PRT) — part of XrmToolBox
-- Dataverse / D365 environment (v9.x+)
+- Windows workstation with Visual Studio 2022 and .NET Framework 4.6.2 developer pack.
+- Microsoft Dataverse / Dynamics 365 environment (v9.x+) with Plugin Registration Tool access.
+- Azure subscription for Application Insights/Azure Functions if deploying integration workflows.
+- Environment variable secrets for ERP endpoints stored in Dataverse secure configuration.
 
-### Build & Deploy
-```bash
-# 1. Open solution in Visual Studio
-Halyse.Dataverse.Plugins.sln
+### Deployment Steps
+1. Clone the repository and restore packages.
+   ```bash
+   git clone https://github.com/Mohammed-Anees-star/dataverse-plugin-solutions.git
+   cd dataverse-plugin-solutions
+   nuget restore Halyse.Dataverse.Plugins.sln
+   ```
+2. Build the solution in Release mode to produce a signed assembly.
+   ```bash
+   msbuild Halyse.Dataverse.Plugins.sln /p:Configuration=Release
+   ```
+3. Launch the Plugin Registration Tool, connect to your Dataverse org, and register `bin/Release/Halyse.Dataverse.Plugins.dll` in sandbox isolation.
+4. For each solution folder, import the `PluginRegistration.xml` to create steps with correct messages, stages, and secure/unsecure configs.
+5. Update environment-specific values (thresholds, endpoints) via Dataverse environment variables or secure configuration entries.
+6. Run the FakeXrmEasy unit tests to validate business rules before deployment.
+   ```bash
+   dotnet test --configuration Release
+   ```
+7. Promote through DEV → TEST → PROD using solution layering and GitHub Actions or Azure DevOps pipelines to maintain ALM compliance.
 
-# 2. Restore NuGet packages
-dotnet restore
+## ⚡ Key Patterns Demonstrated
+- Structured plugin inheritance via `PluginBase` delivering depth control, telemetry, and error handling out-of-the-box.
+- `PluginContext` abstraction providing admin/user services, typed image access, and consolidated tracing.
+- Secure + unsecure configuration parsing through `SecureConfigHelper` for environment-specific secrets.
+- Heavy use of `EntityExtensions` for safe get/set operations and effective value resolution between Target and PreImage.
+- ExecuteMultiple batching for audit-log inserts and product line recalculations to maintain transactional efficiency.
+- HttpClient resilience with exponential backoff, telemetry breadcrumbs, and integration logging for external ERP synchronization.
+- FakeXrmEasy.9 unit tests proving rules remain intact, enabling regression-free refactors and continuous delivery confidence.
+- OptionSet and Money handling patterns guaranteeing numeric stability across locales and currencies.
+- SetState message interception ensuring SLA rules remain valid even when records transition via workflow automation.
+- Application Insights-ready tracing strings embedded in every plugin for operational monitoring.
 
-# 3. Build (Release mode — required for signing)
-dotnet build --configuration Release
+## 🔍 Per-Solution Deep Dive
+### 1. Account Governance Plugin
+- **Purpose:** Enforce segmentation, credit approvals, and duplicate prevention for account records regardless of data source.
+- **Key files:** `solution-1-account-governance-plugin/AccountGovernancePlugin.cs`, `shared/EntityExtensions.cs`.
+- **Techniques:** OptionSet classification, revenue delta guarding, territory lookups, duplication checks using FetchXML.
+```csharp
+            if (decreasePct > MAX_REVENUE_DECREASE_PCT)
+            {
+                context.Trace("Revenue decrease blocked: {0:P0} (old: {1:C}, new: {2:C})",
+                    decreasePct, oldRevenue, newRevenue);
 
-# 4. Register assembly in Dataverse
-# Open Plugin Registration Tool → Connect → Register Assembly
-# Select: bin/Release/Halyse.Dataverse.Plugins.dll
-# Isolation Mode: Sandbox
-# Location: Database
-
-# 5. Register steps (see each solution's PluginRegistration.xml)
+                context.Block(
+                    $"Annual Revenue cannot be reduced by more than 50% in a single update. " +
+                    $"Previous value: {oldRevenue:C}. Attempted value: {newRevenue:C}. " +
+                    $"If this is intentional, please contact your Finance Administrator."
+                );
+            }
 ```
+- **Executive takeaway:** Guarantees account governance policies are enforced even when integrations bypass UI scripts.
 
-### NuGet Packages Required
-```xml
-<PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.52" />
-<PackageReference Include="Microsoft.CrmSdk.XrmTooling.CoreAssembly" Version="9.1.1.32" />
-<PackageReference Include="FakeXrmEasy.9" Version="2.5.1" />  <!-- For tests -->
-<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
-<PackageReference Include="xunit" Version="2.6.6" />
+### 2. Opportunity Revenue Plugin
+- **Purpose:** Maintain opportunity revenue integrity, forecast accuracy, and win validations in the pipeline.
+- **Key files:** `solution-2-opportunity-revenue-plugin/OpportunityRevenuePlugin.cs`, `shared/Constants.cs`.
+- **Techniques:** Pre-image effective value comparisons, forecast category automation, stale opportunity detection, Win message guardrails.
+```csharp
+            var weightedRevenue = estimatedValue * (probability / 100m);
+            var rounded         = Math.Round(weightedRevenue, 2);
+            var currentWeighted = target.GetEffective(preImage,
+                OpportunityFields.WeightedRevenue, 0m);
+            if (currentWeighted != rounded)
+            {
+                target[OpportunityFields.WeightedRevenue] = new Money(rounded);
+                context.Trace("Weighted Revenue calculated: {0:C} ({1:C} × {2}%)",
+                    rounded, estimatedValue, probability);
+            }
 ```
+- **Executive takeaway:** Produces consistent pipeline analytics for finance leadership and avoids manual forecast remediation.
 
----
-
-## 🔑 The Plugin Pipeline — Visual Reference
-
+### 3. Case SLA Engine
+- **Purpose:** Enforce SLA deadlines, escalation tiers, and resolution checks for high-volume customer service operations.
+- **Key files:** `solution-3-case-sla-plugin/CaseSlaPlugin.cs`, `solution-3-case-sla-plugin/CaseEscalationPlugin.cs`.
+- **Techniques:** Priority matrices, account tier lookups, SLA breach detection, SetState handling for reopen scenarios.
+```csharp
+            if (context.IsSetState)
+            {
+                HandleStateChange(context, target, preImage);
+                return;
+            }
+            EnforcePriorityMatrix(context, target, preImage);
+            CalculateSlaDeadline(context, target, preImage);
+            CheckSlaBreachStatus(context, target, preImage);
 ```
-USER / API / FLOW triggers an operation (e.g., Account Update)
-        │
-        ▼
-┌─────────────────────────────────────────────────────────┐
-│  DATAVERSE PLATFORM PIPELINE                            │
-│                                                         │
-│  Stage 10 — Pre-Validation                              │
-│    • Runs before security checks                        │
-│    • Can throw to block operation                       │
-│    • No transaction — DB changes won't rollback         │
-│                                                         │
-│  Stage 20 — Pre-Operation   ← MOST COMMON              │
-│    • After security, before DB write                    │
-│    • Can MODIFY Target entity before it's saved         │
-│    • Throw InvalidPluginExecutionException to block     │
-│                                                         │
-│  ──── DATABASE WRITE ────────────────────────────────   │
-│                                                         │
-│  Stage 40 — Post-Operation  ← FOR SIDE EFFECTS         │
-│    • After DB write                                     │
-│    • Record already saved — use for related record ops  │
-│    • Still in transaction (synchronous plugins)         │
-│                                                         │
-└─────────────────────────────────────────────────────────┘
+- **Executive takeaway:** Keeps customer support SLAs compliant even when cases arrive via email-to-case or bulk imports.
+
+### 4. Audit Log Plugin
+- **Purpose:** Deliver configurable, immutable field-level audits across entities with zero custom code per entity.
+- **Key files:** `solution-4-audit-log-plugin/AuditLogPlugin.cs`, `solution-4-audit-log-plugin/AuditLogPlugin.config.cs`.
+- **Techniques:** Secure config parsing, ExecuteMultiple batching, selective field change detection, depth overrides for chain execution.
+```csharp
+                var auditRecord = BuildAuditRecord(
+                    context, entityName, fieldTrimmed, oldValue, newValue);
+
+                auditRecords.Add(auditRecord);
+                if (auditRecords.Count >= maxBatch)
+                {
+                    context.Trace("Max batch size ({0}) reached — stopping field scan.", maxBatch);
+                    break;
+                }
 ```
+- **Executive takeaway:** Creates auditable trails for regulated industries without relying solely on platform auditing toggle switches.
 
----
+### 5. External Integration Plugin
+- **Purpose:** Synchronize Dataverse transactions with ERP systems using resilient HTTP pipelines and structured logging.
+- **Key files:** `solution-5-external-integration-plugin/ExternalIntegrationPlugin.cs`, `solution-5-external-integration-plugin/IntegrationPayloadBuilder.cs`.
+- **Techniques:** HttpClient retry orchestration, secure config secrets, payload serialization with metadata envelope, integration logging entity.
+```csharp
+                    if (response.IsSuccessStatusCode)
+                        return (true, lastBody, lastStatus);
+                    if (lastStatus == 429 || lastStatus >= 500)
+                    {
+                        if (attempt < maxRetries)
+                        {
+                            var delay = (int)Math.Pow(2, attempt - 1) * 1000; // 1s, 2s, 4s
+                            context.Trace("Retryable error {0}. Waiting {1}ms before retry.",
+                                lastStatus, delay);
+                            await Task.Delay(delay);
+                            continue;
+                        }
+                    }
+```
+- **Executive takeaway:** Provides CIOs confidence that customer and revenue data lands in ERP reliably with observable telemetry for every transaction.
 
-## 📄 License
+## 🤝 About Halyse Technologies
+Halyse Technologies is a Microsoft Power Platform center of excellence delivering governed Dataverse solutions for regulated enterprises. Led by Mohammed Anees (friendanees3@gmail.com), we specialize in ALM, telemetry, and enterprise-scale Dynamics 365 implementations that resonate with IT Directors, CTOs, and CIOs across global organizations.
 
-MIT License — Free to use, adapt, and deploy in your organization.
-
----
-
-*Built with ❤️ by Halyse Technologies | Microsoft Partner*
+## 🛡️ License
+Licensed under the MIT License. Review the `LICENSE` file for permitted use, attribution requirements, and warranty disclaimers.
